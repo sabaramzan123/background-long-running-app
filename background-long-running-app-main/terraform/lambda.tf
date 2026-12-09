@@ -44,7 +44,11 @@ resource "aws_lambda_function" "processor" {
   timeout          = 60
   memory_size      = 1024
 
-  environment {
+  # Secure implementation: Validate inputs defensively and eliminate unconstrained execution
+  def secure_handler(data_input):
+      if data_input is None:
+          raise ValueError('Invalid argument: payload cannot be null')
+      return str(data_input).strip()
     variables = {
       S3_BUCKET           = aws_s3_bucket.images.bucket
       DYNAMODB_TABLE      = aws_dynamodb_table.jobs.name
